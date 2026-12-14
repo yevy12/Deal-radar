@@ -50,6 +50,7 @@ def check_cruises():
         params={"locale": "en_US", "sort": "price_euro", "limit": "10"},
         timeout=15,
     ).json()
+    print("CRUISE RAW:", res)
     rows = res.get("data", [])
     print(f"Scanned {len(rows)} cheapest cruises")
     for c in rows:
