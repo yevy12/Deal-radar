@@ -5,9 +5,8 @@ RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
 DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL")
 
 HOME_AIRPORT = "MSP"
-FLIGHT_ABS_MAX = 180     # Alert on any round-trip flight under $180
-CRUISE_ABS_NIGHT = 55    # Alert on any cruise under $55/night
-CRUISE_MIN_DROP = 35     # Or 35%+ off historical price
+FLIGHT_ABS_MAX = 220     # Alert on any round-trip flight under $220
+CRUISE_ABS_NIGHT = 65    # Alert on any cruise under $65/night
 
 conn = sqlite3.connect("deals.db")
 conn.execute("CREATE TABLE IF NOT EXISTS alerts_sent (id TEXT PRIMARY KEY, last_price REAL)")
@@ -36,32 +35,34 @@ def scan_anywhere_flights():
         name = d.get("name", "Unknown")
         if price and price <= FLIGHT_ABS_MAX:
             deal_id = f"fl-{HOME_AIRPORT}-{name}"
-            row = conn.execute("SELECT last_price FROM alerts_sent WHERE id=?", (deal_id,)).fetchone()
-            if not row or price < row[0]:
-                dates = f"{d.get('start_date', '')} to {d.get('end_date', '')}"
-                link = f"https://www.google.com/travel/flights?q=Flights+from+{HOME_AIRPORT}+to+{name.replace(' ', '+')}"
-                send_alert(f"{HOME_AIRPORT} → {name}", price, f"{d.get('airline', 'Flight')} • {dates}", link)
-                conn.execute("INSERT OR REPLACE INTO alerts_sent VALUES (?, ?)", (deal_id, price))
-    conn.commit()
+            dates = f"{d.get('start_date', '')} to {d.get('end_date', '')}"
+            link = f"https://www.google.com/travel/flights?q=Flights+from+{HOME_AIRPORT}+to+{name.replace(' ', '+')}"
+            send_alert(f"{HOME_AIRPORT} → {name}", price, f"{d.get('airline', 'Flight')} • {dates}", link)
 
-def check_cruise_drops():
-    headers = {"X-RapidAPI-Key": RAPIDAPI_KEY}
-    drops = requests.get("https://track-cruises-api.p.rapidapi.com/v1/price-drops", headers=headers, timeout=15).json()
-    rows = drops.get("data", [])
-    print(f"Scanned {len(rows)} cruise price drops")
+def check_cruises():
+    headers = {
+        "X-RapidAPI-Key": RAPIDAPI_KEY,
+        "X-RapidAPI-Host": "cruise-pricing-api1.p.rapidapi.com",
+    }
+    res = requests.get(
+        "https://cruise-pricing-api1.p.rapidapi.com/cruises",
+        headers=headers,
+        params={"locale": "en_US", "sort": "price_euro", "limit": "10"},
+        timeout=15,
+    ).json()
+    rows = res.get("data", [])
+    print(f"Scanned {len(rows)} cheapest cruises")
     for c in rows:
-        nights = max(1, c.get("nights", 7))
-        price = c.get("price_usd", 9999)
+        nights = max(1, c.get("duration", 7))
+        price = c.get("price", 9999)
         per_night = price / nights
-        drop_pct = c.get("drop_pct", 0)
-        if per_night <= CRUISE_ABS_NIGHT or drop_pct >= CRUISE_MIN_DROP:
-            deal_id = f"cr-{c.get('id', c.get('itinerary', 'cruise'))}"
-            row = conn.execute("SELECT last_price FROM alerts_sent WHERE id=?", (deal_id,)).fetchone()
-            if not row or price < row[0]:
-                send_alert(c.get("itinerary", "Cruise Deal"), price, f"${per_night:.0f}/night | -{drop_pct:.0f}%", c.get("url", ""))
-                conn.execute("INSERT OR REPLACE INTO alerts_sent VALUES (?, ?)", (deal_id, price))
-    conn.commit()
+        if per_night <= CRUISE_ABS_NIGHT:
+            title = f"{nights}-Nt {c.get('title', 'Cruise')} ({c.get('ship_name', '')})"
+            dep = (c.get("departure_date") or "")[:10]
+            link = f"https://www.google.com/search?q={c.get('company', '')}+{c.get('ship_name', '')}+{dep}+cruise".replace(" ", "+")
+            send_alert(title, f"{price:.0f}", f"${per_night:.0f}/night • Departs {dep}", link)
 
 if __name__ == "__main__":
     scan_anywhere_flights()
-    check_cruise_drops()
+    check_cruises()
+
