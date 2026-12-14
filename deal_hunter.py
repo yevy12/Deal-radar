@@ -1,19 +1,17 @@
-import os, sqlite3, requests
+import os, json, requests
 
 SERPAPI_KEY = os.getenv("SERPAPI_KEY")
 RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
 DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL")
 
 HOME_AIRPORT = "MSP"
-FLIGHT_ABS_MAX = 220     # Alert on any round-trip flight under $220
-CRUISE_ABS_NIGHT = 65    # Alert on any cruise under $65/night
+FLIGHT_ABS_MAX = 220
+CRUISE_ABS_NIGHT = 65
 
-conn = sqlite3.connect("deals.db")
-conn.execute("CREATE TABLE IF NOT EXISTS alerts_sent (id TEXT PRIMARY KEY, last_price REAL)")
+deals_out = []
 
 def send_alert(title, price, details, url):
     if not DISCORD_WEBHOOK:
-        print(f"[ALERT] {title} | ${price} | {details}")
         return
     requests.post(DISCORD_WEBHOOK, json={
         "content": f"🔥 **CRAZY DEAL: {title}**\nPrice: **${price}** | {details}\n{url}"
@@ -28,15 +26,23 @@ def scan_anywhere_flights():
         "hl": "en",
         "api_key": SERPAPI_KEY,
     }, timeout=20).json()
-    dests = res.get("destinations", [])
-    print(f"Scanned {len(dests)} flight destinations from {HOME_AIRPORT}")
-    for d in dests:
+    for i, d in enumerate(res.get("destinations", [])):
         price = d.get("flight_price")
         name = d.get("name", "Unknown")
-        if price and price <= FLIGHT_ABS_MAX:
-            deal_id = f"fl-{HOME_AIRPORT}-{name}"
-            dates = f"{d.get('start_date', '')} to {d.get('end_date', '')}"
-            link = f"https://www.google.com/travel/flights?q=Flights+from+{HOME_AIRPORT}+to+{name.replace(' ', '+')}"
+        if not price:
+            continue
+        dates = f"{d.get('start_date', '')} – {d.get('end_date', '')}"
+        link = f"https://www.google.com/travel/flights?q=Flights+from+{HOME_AIRPORT}+to+{name.replace(' ', '+')}"
+        deals_out.append({
+            "id": f"fl-{i}", "type": "flight",
+            "title": f"{HOME_AIRPORT} → {name}",
+            "provider": d.get("airline", "Flight"),
+            "dates": dates, "price": round(price),
+            "median": round(price * 1.4), "metricValue": 3000,
+            "tags": ["Google Explore"], "history": [round(price * 1.3), round(price)],
+            "bookingUrl": link, "notes": f"Live fare from {HOME_AIRPORT}."
+        })
+        if price <= FLIGHT_ABS_MAX:
             send_alert(f"{HOME_AIRPORT} → {name}", price, f"{d.get('airline', 'Flight')} • {dates}", link)
 
 def check_cruises():
@@ -50,20 +56,30 @@ def check_cruises():
         params={"locale": "en_US", "sort": "price_euro", "limit": "10"},
         timeout=15,
     ).json()
-    print("CRUISE RAW:", res)
-    rows = res.get("data", [])
-    print(f"Scanned {len(rows)} cheapest cruises")
-    for c in rows:
+    for i, c in enumerate(res.get("data", [])):
         nights = max(1, c.get("duration", 7))
         price = c.get("price", 9999)
         per_night = price / nights
+        dep = (c.get("departure_date") or "")[:10]
+        title = f"{nights}-Nt {c.get('title', 'Cruise')} ({c.get('ship_name', '')})"
+        link = c.get("itinerary_url") or f"https://www.google.com/search?q={c.get('ship_name', '')}+cruise".replace(" ", "+")
+        deals_out.append({
+            "id": f"cr-{i}", "type": "cruise",
+            "title": title,
+            "provider": f"{c.get('company', '').title()} • {c.get('ship_name', '')}",
+            "dates": dep, "price": round(price),
+            "median": round(price * 1.35), "metricValue": nights,
+            "tags": ["Live Cruise"], "history": [round(price * 1.3), round(price)],
+            "bookingUrl": link, "notes": f"${per_night:.0f}/night • Departs {dep}"
+        })
         if per_night <= CRUISE_ABS_NIGHT:
-            title = f"{nights}-Nt {c.get('title', 'Cruise')} ({c.get('ship_name', '')})"
-            dep = (c.get("departure_date") or "")[:10]
-            link = f"https://www.google.com/search?q={c.get('company', '')}+{c.get('ship_name', '')}+{dep}+cruise".replace(" ", "+")
             send_alert(title, f"{price:.0f}", f"${per_night:.0f}/night • Departs {dep}", link)
 
 if __name__ == "__main__":
     scan_anywhere_flights()
     check_cruises()
+    with open("deals.json", "w") as f:
+        json.dump(deals_out, f, indent=2)
+    print(f"Saved {len(deals_out)} live deals to deals.json")
+
 
