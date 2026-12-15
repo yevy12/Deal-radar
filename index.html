@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="DealRadar" />
   <title>DealRadar — Live Flight & Cruise Deals</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -25,20 +27,15 @@
       border: 1px solid rgba(148, 163, 184, 0.14);
       backdrop-filter: blur(12px);
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen pb-16 antialiased selection:bg-sky-500/30">
 
   <!-- Sticky Header -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
       <div class="flex items-center gap-2.5">
         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 shadow-lg shadow-sky-500/20">
           <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -52,6 +49,9 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="addDealBtn" type="button" class="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 active:scale-95">
+          <span>+ Add Deal</span>
+        </button>
         <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95">
           <svg id="refreshIcon" class="h-3.5 w-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -60,69 +60,225 @@
         </button>
       </div>
     </div>
+
+    <!-- Main App Navigation Tabs -->
+    <div class="mx-auto flex max-w-5xl gap-1 border-t border-slate-800/60 px-4 pt-1">
+      <button data-view="feed" class="nav-tab border-b-2 border-sky-400 px-3 py-2 text-xs font-semibold text-sky-400 transition">Deal Feed</button>
+      <button data-view="rules" class="nav-tab border-b-2 border-transparent px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200">Scoring &amp; Rules</button>
+      <button data-view="collector" class="nav-tab border-b-2 border-transparent px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200">Python Collector</button>
+    </div>
   </header>
 
   <main class="mx-auto max-w-5xl px-4 pt-4">
-    <!-- Summary KPIs -->
-    <section class="mb-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-      <div class="glass-card rounded-2xl p-3 sm:p-4">
-        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Active Deals</p>
-        <p id="kpiTotal" class="mt-1 text-xl font-extrabold text-white sm:text-2xl">0</p>
+    <!-- VIEW 1: DEAL FEED -->
+    <section id="viewFeed">
+      <!-- Summary KPIs -->
+      <div class="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        <div class="glass-card rounded-2xl p-3 sm:p-4">
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Active Deals</p>
+          <p id="kpiTotal" class="mt-1 text-xl font-extrabold text-white sm:text-2xl">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3 sm:p-4">
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Alerts Triggered</p>
+          <p id="kpiAlerts" class="mt-1 text-xl font-extrabold text-rose-400 sm:text-2xl">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3 sm:p-4">
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Best Flight</p>
+          <p id="kpiBestFlight" class="mt-1 text-xl font-extrabold text-sky-400 sm:text-2xl">—</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3 sm:p-4">
+          <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Best Cruise/Nt</p>
+          <p id="kpiBestCruise" class="mt-1 text-xl font-extrabold text-emerald-400 sm:text-2xl">—</p>
+        </div>
       </div>
-      <div class="glass-card rounded-2xl p-3 sm:p-4">
-        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Best Flight</p>
-        <p id="kpiBestFlight" class="mt-1 text-xl font-extrabold text-sky-400 sm:text-2xl">—</p>
-      </div>
-      <div class="glass-card rounded-2xl p-3 sm:p-4">
-        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Best Cruise/Nt</p>
-        <p id="kpiBestCruise" class="mt-1 text-xl font-extrabold text-emerald-400 sm:text-2xl">—</p>
-      </div>
-    </section>
 
-    <!-- Search & Filter Controls -->
-    <section class="mb-5 space-y-3">
-      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div class="relative flex-1">
-          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input id="searchInput" type="search" placeholder="Search destination, airline, or ship…" class="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+      <!-- Search & Filters -->
+      <div class="mb-5 space-y-3">
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div class="relative flex-1">
+            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search destination, airline, or ship…" class="w-full rounded-xl border border-slate-800 bg-slate-900/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+          </div>
+
+          <div class="flex gap-2">
+            <select id="sortSelect" class="flex-1 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2.5 text-sm font-medium text-slate-200 outline-none focus:border-sky-500 sm:flex-none">
+              <option value="discount">Sort: Biggest Drop %</option>
+              <option value="price_asc">Sort: Lowest Price</option>
+              <option value="price_desc">Sort: Highest Price</option>
+            </select>
+          </div>
         </div>
 
-        <select id="sortSelect" class="rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 text-sm font-medium text-slate-200 outline-none transition focus:border-sky-500">
-          <option value="discount">Sort: Biggest Drop %</option>
-          <option value="price_asc">Sort: Lowest Price</option>
-          <option value="price_desc">Sort: Highest Price</option>
-        </select>
+        <!-- Category & Alert Filter Chips -->
+        <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+          <button data-tab="all" class="tab-btn whitespace-nowrap rounded-full bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition">All Deals</button>
+          <button data-tab="alerts" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Alerts Only</button>
+          <button data-tab="flight" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Flights</button>
+          <button data-tab="cruise" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Cruises</button>
+          <button data-tab="saved" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Saved (<span id="savedCount">0</span>)</button>
+        </div>
       </div>
 
-      <!-- Category Tabs -->
-      <div class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-        <button data-tab="all" class="tab-btn whitespace-nowrap rounded-full bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition">All Deals</button>
-        <button data-tab="flight" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Flights (MSP)</button>
-        <button data-tab="cruise" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Cruises</button>
-        <button data-tab="saved" class="tab-btn whitespace-nowrap rounded-full bg-slate-800/90 px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">Saved (<span id="savedCount">0</span>)</button>
+      <!-- Alert Banner -->
+      <div id="alertBanner" class="mb-4 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+        <div class="flex items-start justify-between gap-3">
+          <p id="alertText"></p>
+          <button id="dismissAlertBtn" type="button" class="font-semibold text-amber-300 hover:text-white">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Deals Grid -->
+      <div id="dealsGrid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-800 py-12 text-center">
+        <p class="text-sm font-semibold text-slate-300">No matching deals found</p>
+        <p class="mt-1 text-xs text-slate-500">Try clearing your search, switching tabs, or adjusting Scoring &amp; Rules.</p>
+        <button id="resetFiltersBtn" type="button" class="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-sky-400 hover:bg-slate-700">Reset Filters</button>
       </div>
     </section>
 
-    <!-- Alert Banner (errors / sample fallback notice) -->
-    <div id="alertBanner" class="mb-4 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-      <div class="flex items-start justify-between gap-3">
-        <p id="alertText"></p>
-        <button id="dismissAlertBtn" type="button" class="font-semibold text-amber-300 hover:text-white">Dismiss</button>
+    <!-- VIEW 2: SCORING & RULES -->
+    <section id="viewRules" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Scoring &amp; Alert Thresholds</h2>
+            <p class="text-xs text-slate-400">Adjust these rules to see matching alerts update live in the Deal Feed and in your Python Collector script.</p>
+          </div>
+          <button id="resetRulesBtn" type="button" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">Reset Defaults</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label for="ruleAirport" class="mb-1.5 block text-xs font-semibold text-slate-300">Home Airport (IATA Code)</label>
+            <input id="ruleAirport" type="text" maxlength="3" value="MSP" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-bold uppercase text-white outline-none focus:border-sky-500" />
+            <p class="mt-1 text-[11px] text-slate-500">Used when generating your Python Collector script.</p>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex justify-between text-xs font-semibold">
+              <label for="ruleDropPct" class="text-slate-300">Minimum Price Drop % vs. Median</label>
+              <span id="ruleDropPctVal" class="text-sky-400">30%</span>
+            </div>
+            <input id="ruleDropPct" type="range" min="10" max="70" step="5" value="30" class="w-full accent-sky-500" />
+            <p class="mt-1 text-[11px] text-slate-500">Flags sudden `PRICE DROP` anomalies.</p>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex justify-between text-xs font-semibold">
+              <label for="ruleFlightMax" class="text-slate-300">Everyday Low Flight Cap ($)</label>
+              <span id="ruleFlightMaxVal" class="text-sky-400">$220</span>
+            </div>
+            <input id="ruleFlightMax" type="range" min="80" max="600" step="10" value="220" class="w-full accent-sky-500" />
+            <p class="mt-1 text-[11px] text-slate-500">Flags any round-trip flight at or below this price (`LOW PRICE`).</p>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex justify-between text-xs font-semibold">
+              <label for="ruleCruiseNight" class="text-slate-300">Everyday Low Cruise Cap ($/night)</label>
+              <span id="ruleCruiseNightVal" class="text-emerald-400">$65/nt</span>
+            </div>
+            <input id="ruleCruiseNight" type="range" min="30" max="150" step="5" value="65" class="w-full accent-emerald-500" />
+            <p class="mt-1 text-[11px] text-slate-500">Flags any cruise at or below this per-night rate (`LOW PRICE`).</p>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex justify-between text-xs font-semibold">
+              <label for="ruleMinNights" class="text-slate-300">Minimum Cruise Nights</label>
+              <span id="ruleMinNightsVal" class="text-emerald-400">1+ nights</span>
+            </div>
+            <input id="ruleMinNights" type="range" min="1" max="14" step="1" value="1" class="w-full accent-emerald-500" />
+            <p class="mt-1 text-[11px] text-slate-500">Set to 4+ to hide short 1–3 night repositioning cruises.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PYTHON COLLECTOR -->
+    <section id="viewCollector" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Python Collector (`deal_hunter.py`)</h2>
+            <p class="text-xs text-slate-400">Auto-configured with your Scoring &amp; Rules thresholds. Copy and paste into `deal_hunter.py` on GitHub to update your Discord alerts.</p>
+          </div>
+          <button id="copyScriptBtn" type="button" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400 active:scale-95">Copy Script</button>
+        </div>
+        <pre id="collectorCode" class="max-h-[60vh] overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-[11px] leading-relaxed text-sky-200"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Detail Modal -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl border border-slate-800 bg-slate-900 p-5 shadow-2xl sm:rounded-2xl">
+      <div class="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <h2 id="histTitle" class="text-base font-bold text-white">Price History</h2>
+          <p id="histSubtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button id="closeHistoryBtn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="relative h-56 w-full rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+        <canvas id="historyChart"></canvas>
+      </div>
+      <div class="mt-4 flex items-center justify-between">
+        <div id="histStats" class="text-xs text-slate-300"></div>
+        <a id="histBookLink" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">Book Deal</a>
       </div>
     </div>
+  </div>
 
-    <!-- Deals Grid -->
-    <section id="dealsGrid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></section>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-800 py-12 text-center">
-      <p class="text-sm font-semibold text-slate-300">No matching deals found</p>
-      <p class="mt-1 text-xs text-slate-500">Try clearing your search or switching tabs.</p>
-      <button id="resetFiltersBtn" type="button" class="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-sky-400 hover:bg-slate-700">Reset Filters</button>
+  <!-- Add Deal Modal -->
+  <div id="addDealModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl border border-slate-800 bg-slate-900 p-5 shadow-2xl sm:rounded-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Add Custom Deal</h2>
+        <button id="closeAddModalBtn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="addDealForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Type</label>
+            <select id="newType" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white">
+              <option value="flight">Flight</option>
+              <option value="cruise">Cruise</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Price ($)</label>
+            <input id="newPrice" type="number" required min="1" placeholder="175" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Title</label>
+          <input id="newTitle" type="text" required placeholder="MSP → Tokyo or 7-Nt Caribbean" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Median Price ($)</label>
+            <input id="newMedian" type="number" min="1" placeholder="340" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Nights (Cruises)</label>
+            <input id="newNights" type="number" min="1" value="7" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Booking URL</label>
+          <input id="newUrl" type="url" placeholder="https://www.google.com/travel/flights" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-sky-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400">Add to Feed</button>
+      </form>
     </div>
-  </main>
+  </div>
 
   <!-- Live Data Modal -->
   <div id="dataModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
@@ -130,12 +286,9 @@
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-base font-bold text-white">Live Data Source</h2>
         <button id="closeModalBtn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
-
       <div class="space-y-4">
         <div>
           <label for="feedUrlInput" class="mb-1.5 block text-xs font-semibold text-slate-300">GitHub Raw `deals.json` URL</label>
@@ -143,9 +296,7 @@
             <input id="feedUrlInput" type="url" class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 outline-none focus:border-sky-500" />
             <button id="fetchUrlBtn" type="button" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400 active:scale-95">Fetch</button>
           </div>
-          <p class="mt-1.5 text-[11px] text-slate-400">Auto-fetches on startup from your public `yevy12/Deal-radar` repo.</p>
         </div>
-
         <div class="border-t border-slate-800 pt-4">
           <label for="pasteJsonInput" class="mb-1.5 block text-xs font-semibold text-slate-300">Or Import Pasted JSON</label>
           <textarea id="pasteJsonInput" rows="4" placeholder='Paste contents of deals.json here…' class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-[11px] text-slate-200 outline-none focus:border-sky-500"></textarea>
@@ -164,6 +315,14 @@
   <script>
     const DEFAULT_FEED_URL = "https://raw.githubusercontent.com/yevy12/Deal-radar/main/deals.json";
 
+    const DEFAULT_RULES = {
+      airport: "MSP",
+      dropPct: 30,
+      flightMax: 220,
+      cruiseNight: 65,
+      minNights: 1
+    };
+
     const SAMPLE_DEALS = [
       {
         id: "sample-fl-1",
@@ -175,7 +334,7 @@
         median: 320,
         metricValue: 3000,
         tags: ["Google Explore", "Sample"],
-        history: [310, 275, 240, 189],
+        history: [320, 310, 295, 275, 240, 189],
         bookingUrl: "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Cancun",
         notes: "Sample fare from MSP."
       },
@@ -189,7 +348,7 @@
         median: 580,
         metricValue: 7,
         tags: ["Live Cruise", "Sample"],
-        history: [550, 490, 440, 399],
+        history: [580, 550, 510, 490, 440, 399],
         bookingUrl: "https://www.google.com/search?q=MSC+Seascape+cruise",
         notes: "$57/night • Departs 2027-02-06"
       }
@@ -198,12 +357,15 @@
     const state = {
       deals: [],
       savedIds: new Set(),
+      view: "feed",
       tab: "all",
       search: "",
       sort: "discount",
       feedUrl: DEFAULT_FEED_URL,
+      rules: { ...DEFAULT_RULES },
       lastUpdated: null,
-      isSample: false
+      isSample: false,
+      chart: null
     };
 
     function loadPersistedState() {
@@ -212,6 +374,8 @@
         if (Array.isArray(saved)) state.savedIds = new Set(saved);
         const url = localStorage.getItem("dealradar_feed_url");
         if (url && url.startsWith("https://")) state.feedUrl = url;
+        const rules = JSON.parse(localStorage.getItem("dealradar_rules") || "null");
+        if (rules && typeof rules === "object") state.rules = { ...DEFAULT_RULES, ...rules };
       } catch (_) {}
     }
 
@@ -219,6 +383,7 @@
       try {
         localStorage.setItem("dealradar_saved", JSON.stringify([...state.savedIds]));
         localStorage.setItem("dealradar_feed_url", state.feedUrl);
+        localStorage.setItem("dealradar_rules", JSON.stringify(state.rules));
       } catch (_) {}
     }
 
@@ -227,9 +392,7 @@
       toast.textContent = msg;
       toast.classList.remove("opacity-0", "translate-y-4");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-4");
-      }, 2400);
+      showToast._t = setTimeout(() => toast.classList.add("opacity-0", "translate-y-4"), 2400);
     }
 
     function showAlert(msg) {
@@ -246,6 +409,20 @@
       return Math.round(((deal.median - deal.price) / deal.median) * 100);
     }
 
+    function getDealAlerts(deal) {
+      const reasons = [];
+      const drop = getDiscountPct(deal);
+      if (drop >= state.rules.dropPct) reasons.push("PRICE DROP");
+      if (deal.type === "flight" && deal.price <= state.rules.flightMax) reasons.push("LOW PRICE");
+      if (deal.type === "cruise") {
+        const nights = Math.max(1, deal.metricValue || 7);
+        if (nights >= state.rules.minNights && (deal.price / nights) <= state.rules.cruiseNight) {
+          reasons.push("LOW PRICE");
+        }
+      }
+      return reasons;
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -254,27 +431,10 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderSparkline(history) {
-      if (!Array.isArray(history) || history.length < 2) return "";
-      const min = Math.min(...history);
-      const max = Math.max(...history);
-      const span = max - min || 1;
-      const w = 72;
-      const h = 22;
-      const pts = history.map((v, idx) => {
-        const x = (idx / (history.length - 1)) * w;
-        const y = h - ((v - min) / span) * (h - 4) - 2;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ");
-      return `
-        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
-          <polyline fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
-        </svg>
-      `;
-    }
-
     function updateKPIs() {
+      const alertCount = state.deals.filter(d => getDealAlerts(d).length > 0).length;
       document.getElementById("kpiTotal").textContent = state.deals.length;
+      document.getElementById("kpiAlerts").textContent = alertCount;
       document.getElementById("savedCount").textContent = state.savedIds.size;
 
       const flights = state.deals.filter(d => d.type === "flight" && Number.isFinite(d.price));
@@ -286,21 +446,19 @@
       document.getElementById("kpiBestCruise").textContent = bestCruiseNt !== null ? `$${bestCruiseNt}` : "—";
 
       const subtitle = document.getElementById("statusSubtitle");
-      if (state.isSample) {
-        subtitle.textContent = "Showing sample data";
-      } else if (state.lastUpdated) {
-        subtitle.textContent = `Live • Updated ${state.lastUpdated}`;
-      } else {
-        subtitle.textContent = "Ready";
-      }
+      if (state.isSample) subtitle.textContent = "Showing sample data";
+      else if (state.lastUpdated) subtitle.textContent = `Live • Updated ${state.lastUpdated}`;
+      else subtitle.textContent = "Ready";
     }
 
     function getFilteredDeals() {
       const q = state.search.trim().toLowerCase();
       let list = state.deals.filter(d => {
+        if (d.type === "cruise" && (d.metricValue || 1) < state.rules.minNights) return false;
         if (state.tab === "flight" && d.type !== "flight") return false;
         if (state.tab === "cruise" && d.type !== "cruise") return false;
         if (state.tab === "saved" && !state.savedIds.has(d.id)) return false;
+        if (state.tab === "alerts" && getDealAlerts(d).length === 0) return false;
         if (!q) return true;
         const hay = `${d.title} ${d.provider} ${d.dates} ${d.notes} ${(d.tags || []).join(" ")}`.toLowerCase();
         return hay.includes(q);
@@ -329,6 +487,7 @@
 
       grid.innerHTML = list.map(deal => {
         const drop = getDiscountPct(deal);
+        const alerts = getDealAlerts(deal);
         const isSaved = state.savedIds.has(deal.id);
         const isFlight = deal.type === "flight";
         const badgeClass = isFlight
@@ -337,14 +496,17 @@
         const safeUrl = (deal.bookingUrl && deal.bookingUrl.startsWith("https://")) ? deal.bookingUrl : "https://www.google.com/travel/flights";
 
         return `
-          <article class="glass-card flex flex-col justify-between rounded-2xl p-4 transition hover:border-slate-600/60">
+          <article class="glass-card flex flex-col justify-between rounded-2xl p-4 transition ${alerts.length ? "border-rose-500/40" : "hover:border-slate-600/60"}">
             <div>
               <div class="mb-2.5 flex items-start justify-between gap-2">
-                <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}">
-                  ${isFlight ? "Flight" : "Cruise"}
-                </span>
-                <div class="flex items-center gap-1.5">
-                  ${drop > 0 ? `<span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-300">-${drop}%</span>` : ""}
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}">
+                    ${isFlight ? "Flight" : "Cruise"}
+                  </span>
+                  ${alerts.map(a => `<span class="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-300">${a}</span>`).join("")}
+                </div>
+                <div class="flex items-center gap-1">
+                  ${drop > 0 ? `<span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-sky-300">-${drop}%</span>` : ""}
                   <button type="button" data-save-id="${escapeHtml(deal.id)}" aria-label="Save deal" class="save-btn rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 ${isSaved ? "text-amber-400" : ""}">
                     <svg class="h-4 w-4" fill="${isSaved ? "currentColor" : "none"}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -365,19 +527,159 @@
                   <span class="text-2xl font-extrabold text-white">$${escapeHtml(deal.price)}</span>
                   ${deal.median ? `<span class="text-xs text-slate-500 line-through">$${escapeHtml(deal.median)}</span>` : ""}
                 </div>
-                <div class="mt-1">${renderSparkline(deal.history)}</div>
               </div>
 
-              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400 active:scale-95">
-                <span>View Deal</span>
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </a>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-hist-id="${escapeHtml(deal.id)}" class="hist-btn rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">History</button>
+                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400 active:scale-95">Book</a>
+              </div>
             </div>
           </article>
         `;
       }).join("");
+    }
+
+    function syncRulesUI() {
+      document.getElementById("ruleAirport").value = state.rules.airport;
+      document.getElementById("ruleDropPct").value = state.rules.dropPct;
+      document.getElementById("ruleDropPctVal").textContent = `${state.rules.dropPct}%`;
+      document.getElementById("ruleFlightMax").value = state.rules.flightMax;
+      document.getElementById("ruleFlightMaxVal").textContent = `$${state.rules.flightMax}`;
+      document.getElementById("ruleCruiseNight").value = state.rules.cruiseNight;
+      document.getElementById("ruleCruiseNightVal").textContent = `$${state.rules.cruiseNight}/nt`;
+      document.getElementById("ruleMinNights").value = state.rules.minNights;
+      document.getElementById("ruleMinNightsVal").textContent = `${state.rules.minNights}+ nights`;
+      renderCollectorCode();
+    }
+
+    function renderCollectorCode() {
+      const code = `import os, json, requests
+
+SERPAPI_KEY = os.getenv("SERPAPI_KEY")
+RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
+DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL")
+
+HOME_AIRPORT = "${state.rules.airport.toUpperCase() || "MSP"}"
+FLIGHT_ABS_MAX = ${state.rules.flightMax}
+CRUISE_ABS_NIGHT = ${state.rules.cruiseNight}
+MIN_CRUISE_NIGHTS = ${state.rules.minNights}
+
+deals_out = []
+
+def send_alert(title, price, details, url):
+    if not DISCORD_WEBHOOK:
+        return
+    requests.post(DISCORD_WEBHOOK, json={
+        "content": f"🔥 **CRAZY DEAL: {title}**\\nPrice: **\${price}** | {details}\\n{url}"
+    }, timeout=10)
+
+def scan_anywhere_flights():
+    res = requests.get("https://serpapi.com/search", params={
+        "engine": "google_travel_explore",
+        "departure_id": HOME_AIRPORT,
+        "currency": "USD",
+        "gl": "us",
+        "hl": "en",
+        "api_key": SERPAPI_KEY,
+    }, timeout=20).json()
+    for i, d in enumerate(res.get("destinations", [])):
+        price = d.get("flight_price")
+        name = d.get("name", "Unknown")
+        if not price:
+            continue
+        dates = f"{d.get('start_date', '')} – {d.get('end_date', '')}"
+        link = f"https://www.google.com/travel/flights?q=Flights+from+{HOME_AIRPORT}+to+{name.replace(' ', '+')}"
+        deals_out.append({
+            "id": f"fl-{i}", "type": "flight",
+            "title": f"{HOME_AIRPORT} → {name}",
+            "provider": d.get("airline", "Flight"),
+            "dates": dates, "price": round(price),
+            "median": round(price * 1.4), "metricValue": 3000,
+            "tags": ["Google Explore"], "history": [round(price * 1.3), round(price)],
+            "bookingUrl": link, "notes": f"Live fare from {HOME_AIRPORT}."
+        })
+        if price <= FLIGHT_ABS_MAX:
+            send_alert(f"{HOME_AIRPORT} → {name}", price, f"{d.get('airline', 'Flight')} • {dates}", link)
+
+def check_cruises():
+    headers = {
+        "X-RapidAPI-Key": RAPIDAPI_KEY,
+        "X-RapidAPI-Host": "cruise-pricing-api1.p.rapidapi.com",
+    }
+    res = requests.get(
+        "https://cruise-pricing-api1.p.rapidapi.com/cruises",
+        headers=headers,
+        params={"locale": "en_US", "sort": "price_euro", "limit": "15"},
+        timeout=15,
+    ).json()
+    for i, c in enumerate(res.get("data", [])):
+        nights = max(1, c.get("duration", 7))
+        if nights < MIN_CRUISE_NIGHTS:
+            continue
+        price = c.get("price", 9999)
+        per_night = price / nights
+        dep = (c.get("departure_date") or "")[:10]
+        title = f"{nights}-Nt {c.get('title', 'Cruise')} ({c.get('ship_name', '')})"
+        link = c.get("itinerary_url") or f"https://www.google.com/search?q={c.get('ship_name', '')}+cruise".replace(" ", "+")
+        deals_out.append({
+            "id": f"cr-{i}", "type": "cruise",
+            "title": title,
+            "provider": f"{c.get('company', '').title()} • {c.get('ship_name', '')}",
+            "dates": dep, "price": round(price),
+            "median": round(price * 1.35), "metricValue": nights,
+            "tags": ["Live Cruise"], "history": [round(price * 1.3), round(price)],
+            "bookingUrl": link, "notes": f"\${per_night:.0f}/night • Departs {dep}"
+        })
+        if per_night <= CRUISE_ABS_NIGHT:
+            send_alert(title, f"{price:.0f}", f"\${per_night:.0f}/night • Departs {dep}", link)
+
+if __name__ == "__main__":
+    scan_anywhere_flights()
+    check_cruises()
+    with open("deals.json", "w") as f:
+        json.dump(deals_out, f, indent=2)
+    print(f"Saved {len(deals_out)} live deals to deals.json")`;
+      document.getElementById("collectorCode").textContent = code;
+    }
+
+    function openHistoryModal(deal) {
+      document.getElementById("histTitle").textContent = deal.title;
+      document.getElementById("histSubtitle").textContent = `${deal.provider} • ${deal.dates || "Flexible"}`;
+      document.getElementById("histStats").textContent = `Current: $${deal.price}  •  Median: $${deal.median || deal.price}`;
+      document.getElementById("histBookLink").href = (deal.bookingUrl && deal.bookingUrl.startsWith("https://")) ? deal.bookingUrl : "https://www.google.com/travel/flights";
+
+      const pts = Array.isArray(deal.history) && deal.history.length ? deal.history : [deal.median || deal.price, deal.price];
+      const labels = pts.map((_, idx) => idx === pts.length - 1 ? "Now" : `T-${pts.length - 1 - idx}`);
+
+      if (state.chart) state.chart.destroy();
+      const ctx = document.getElementById("historyChart").getContext("2d");
+      state.chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Price ($)",
+            data: pts,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.15)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8", callback: v => `$${v}` }, grid: { color: "rgba(148,163,184,0.1)" } }
+          }
+        }
+      });
+
+      document.getElementById("historyModal").classList.remove("hidden");
+      document.getElementById("historyModal").classList.add("flex");
     }
 
     async function fetchLiveDeals(url, silent = false) {
@@ -408,36 +710,137 @@
       }
     }
 
-    function openModal() {
+    // Navigation Views
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        document.querySelectorAll(".nav-tab").forEach(b => {
+          const active = b.dataset.view === state.view;
+          b.className = active
+            ? "nav-tab border-b-2 border-sky-400 px-3 py-2 text-xs font-semibold text-sky-400 transition"
+            : "nav-tab border-b-2 border-transparent px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200";
+        });
+        document.getElementById("viewFeed").classList.toggle("hidden", state.view !== "feed");
+        document.getElementById("viewRules").classList.toggle("hidden", state.view !== "rules");
+        document.getElementById("viewCollector").classList.toggle("hidden", state.view !== "collector");
+      });
+    });
+
+    // Rules Listeners
+    document.getElementById("ruleAirport").addEventListener("input", e => {
+      state.rules.airport = e.target.value.toUpperCase();
+      savePersistedState();
+      renderCollectorCode();
+    });
+    document.getElementById("ruleDropPct").addEventListener("input", e => {
+      state.rules.dropPct = Number(e.target.value);
+      savePersistedState();
+      syncRulesUI();
+      renderDeals();
+    });
+    document.getElementById("ruleFlightMax").addEventListener("input", e => {
+      state.rules.flightMax = Number(e.target.value);
+      savePersistedState();
+      syncRulesUI();
+      renderDeals();
+    });
+    document.getElementById("ruleCruiseNight").addEventListener("input", e => {
+      state.rules.cruiseNight = Number(e.target.value);
+      savePersistedState();
+      syncRulesUI();
+      renderDeals();
+    });
+    document.getElementById("ruleMinNights").addEventListener("input", e => {
+      state.rules.minNights = Number(e.target.value);
+      savePersistedState();
+      syncRulesUI();
+      renderDeals();
+    });
+    document.getElementById("resetRulesBtn").addEventListener("click", () => {
+      state.rules = { ...DEFAULT_RULES };
+      savePersistedState();
+      syncRulesUI();
+      renderDeals();
+      showToast("Reset rules to defaults");
+    });
+
+    // Copy Collector Script
+    document.getElementById("copyScriptBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("collectorCode").textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("Copied deal_hunter.py!");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied deal_hunter.py!");
+      }
+    });
+
+    // Modals & Feed Controls
+    document.getElementById("refreshBtn").addEventListener("click", () => {
       document.getElementById("feedUrlInput").value = state.feedUrl;
       document.getElementById("dataModal").classList.remove("hidden");
       document.getElementById("dataModal").classList.add("flex");
-    }
-
-    function closeModal() {
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
       document.getElementById("dataModal").classList.add("hidden");
       document.getElementById("dataModal").classList.remove("flex");
-    }
-
-    // Event Wiring
-    document.getElementById("refreshBtn").addEventListener("click", openModal);
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-    document.getElementById("dismissAlertBtn").addEventListener("click", hideAlert);
-
-    document.getElementById("dataModal").addEventListener("click", (e) => {
-      if (e.target.id === "dataModal") closeModal();
+    });
+    document.getElementById("closeHistoryBtn").addEventListener("click", () => {
+      document.getElementById("historyModal").classList.add("hidden");
+      document.getElementById("historyModal").classList.remove("flex");
+    });
+    document.getElementById("addDealBtn").addEventListener("click", () => {
+      document.getElementById("addDealModal").classList.remove("hidden");
+      document.getElementById("addDealModal").classList.add("flex");
+    });
+    document.getElementById("closeAddModalBtn").addEventListener("click", () => {
+      document.getElementById("addDealModal").classList.add("hidden");
+      document.getElementById("addDealModal").classList.remove("flex");
     });
 
+    document.getElementById("addDealForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const type = document.getElementById("newType").value;
+      const price = Number(document.getElementById("newPrice").value);
+      const title = document.getElementById("newTitle").value.trim();
+      const median = Number(document.getElementById("newMedian").value) || Math.round(price * 1.35);
+      const nights = Number(document.getElementById("newNights").value) || 7;
+      const url = document.getElementById("newUrl").value.trim() || "https://www.google.com/travel/flights";
+      state.deals.unshift({
+        id: `custom-${Date.now()}`,
+        type,
+        title,
+        provider: "Custom Entry",
+        dates: "Flexible",
+        price,
+        median,
+        metricValue: type === "cruise" ? nights : 3000,
+        tags: ["Custom"],
+        history: [median, price],
+        bookingUrl: url,
+        notes: type === "cruise" ? `$${Math.round(price / nights)}/night` : "Custom flight deal"
+      });
+      document.getElementById("addDealModal").classList.add("hidden");
+      document.getElementById("addDealModal").classList.remove("flex");
+      e.target.reset();
+      renderDeals();
+      showToast("Added custom deal");
+    });
+
+    document.getElementById("dismissAlertBtn").addEventListener("click", hideAlert);
     document.getElementById("fetchUrlBtn").addEventListener("click", () => {
       const url = document.getElementById("feedUrlInput").value.trim();
-      if (!url.startsWith("https://")) {
-        showToast("Enter a valid https:// URL");
-        return;
-      }
-      closeModal();
+      if (!url.startsWith("https://")) return showToast("Enter a valid https:// URL");
+      document.getElementById("dataModal").classList.add("hidden");
+      document.getElementById("dataModal").classList.remove("flex");
       fetchLiveDeals(url);
     });
-
     document.getElementById("importJsonBtn").addEventListener("click", () => {
       const raw = document.getElementById("pasteJsonInput").value.trim();
       if (!raw) return;
@@ -449,28 +852,28 @@
         state.lastUpdated = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
         hideAlert();
         renderDeals();
-        closeModal();
+        document.getElementById("dataModal").classList.add("hidden");
+        document.getElementById("dataModal").classList.remove("flex");
         showToast(`Imported ${parsed.length} deals`);
       } catch (err) {
         showToast(`Invalid JSON: ${err.message}`);
       }
     });
-
     document.getElementById("loadSampleBtn").addEventListener("click", () => {
       state.deals = SAMPLE_DEALS;
       state.isSample = true;
       hideAlert();
       renderDeals();
-      closeModal();
+      document.getElementById("dataModal").classList.add("hidden");
+      document.getElementById("dataModal").classList.remove("flex");
       showToast("Loaded sample deals");
     });
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
+    document.getElementById("searchInput").addEventListener("input", e => {
       state.search = e.target.value;
       renderDeals();
     });
-
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
+    document.getElementById("sortSelect").addEventListener("change", e => {
       state.sort = e.target.value;
       renderDeals();
     });
@@ -495,24 +898,33 @@
       document.querySelector('[data-tab="all"]').click();
     });
 
-    document.getElementById("dealsGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest(".save-btn");
-      if (!btn) return;
-      const id = btn.dataset.saveId;
-      if (state.savedIds.has(id)) {
-        state.savedIds.delete(id);
-        showToast("Removed from Saved");
-      } else {
-        state.savedIds.add(id);
-        showToast("Saved deal");
+    document.getElementById("dealsGrid").addEventListener("click", e => {
+      const saveBtn = e.target.closest(".save-btn");
+      if (saveBtn) {
+        const id = saveBtn.dataset.saveId;
+        if (state.savedIds.has(id)) {
+          state.savedIds.delete(id);
+          showToast("Removed from Saved");
+        } else {
+          state.savedIds.add(id);
+          showToast("Saved deal");
+        }
+        savePersistedState();
+        renderDeals();
+        return;
       }
-      savePersistedState();
-      renderDeals();
+      const histBtn = e.target.closest(".hist-btn");
+      if (histBtn) {
+        const deal = state.deals.find(d => d.id === histBtn.dataset.histId);
+        if (deal) openHistoryModal(deal);
+      }
     });
 
     // Init
     loadPersistedState();
+    syncRulesUI();
     fetchLiveDeals(state.feedUrl, true);
   </script>
 </body>
 </html>
+```
