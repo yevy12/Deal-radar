@@ -6,7 +6,18 @@ DISCORD_WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL")
 
 HOME_AIRPORT = "MSP"
 FLIGHT_ABS_MAX = 220
-CRUISE_ABS_NIGHT = 65
+CRUISE_ABS_NIGHT = 75    # Alert on any 4+ night cruise under $75/night
+MIN_CRUISE_NIGHTS = 4
+
+US_AND_CARIBBEAN = (
+    "miami", "fort lauderdale", "port everglades", "port canaveral", "canaveral",
+    "orlando", "tampa", "jacksonville", "galveston", "new orleans", "mobile",
+    "houston", "los angeles", "long beach", "san diego", "san francisco",
+    "seattle", "new york", "manhattan", "brooklyn", "cape liberty", "bayonne",
+    "baltimore", "boston", "charleston", "norfolk", "honolulu", "seward",
+    "whittier", "anchorage", "caribbean", "bahamas", "alaska", "bermuda",
+    "cozumel", "nassau", "cococay", "castaway"
+)
 
 deals_out = []
 
@@ -45,6 +56,13 @@ def scan_anywhere_flights():
         if price <= FLIGHT_ABS_MAX:
             send_alert(f"{HOME_AIRPORT} → {name}", price, f"{d.get('airline', 'Flight')} • {dates}", link)
 
+def is_us_or_caribbean(c):
+    text = (
+        f"{c.get('departure_port', '')} {c.get('embarkation_port', '')} "
+        f"{c.get('port', '')} {c.get('title', '')} {c.get('itinerary_url', '')} {c.get('ports', '')}"
+    ).lower()
+    return any(k in text for k in US_AND_CARIBBEAN)
+
 def check_cruises():
     headers = {
         "X-RapidAPI-Key": RAPIDAPI_KEY,
@@ -53,27 +71,37 @@ def check_cruises():
     res = requests.get(
         "https://cruise-pricing-api1.p.rapidapi.com/cruises",
         headers=headers,
-        params={"locale": "en_US", "sort": "price_euro", "limit": "10"},
-        timeout=15,
+        params={"locale": "en_US", "sort": "price_euro", "limit": "200"},
+        timeout=20,
     ).json()
+
+    cruises = []
     for i, c in enumerate(res.get("data", [])):
         nights = max(1, c.get("duration", 7))
+        if nights < MIN_CRUISE_NIGHTS or not is_us_or_caribbean(c):
+            continue
         price = c.get("price", 9999)
         per_night = price / nights
         dep = (c.get("departure_date") or "")[:10]
+        port_label = c.get("departure_port") or ""
         title = f"{nights}-Nt {c.get('title', 'Cruise')} ({c.get('ship_name', '')})"
         link = c.get("itinerary_url") or f"https://www.google.com/search?q={c.get('ship_name', '')}+cruise".replace(" ", "+")
-        deals_out.append({
+        notes = f"${per_night:.0f}/night • Departs {dep}" + (f" from {port_label}" if port_label else "")
+        cruises.append((per_night, {
             "id": f"cr-{i}", "type": "cruise",
             "title": title,
             "provider": f"{c.get('company', '').title()} • {c.get('ship_name', '')}",
             "dates": dep, "price": round(price),
             "median": round(price * 1.35), "metricValue": nights,
-            "tags": ["Live Cruise"], "history": [round(price * 1.3), round(price)],
-            "bookingUrl": link, "notes": f"${per_night:.0f}/night • Departs {dep}"
-        })
+            "tags": ["US / Caribbean"], "history": [round(price * 1.3), round(price)],
+            "bookingUrl": link, "notes": notes
+        }, price, link, notes, title))
+
+    cruises.sort(key=lambda x: x[0])
+    for per_night, item, price, link, notes, title in cruises[:25]:
+        deals_out.append(item)
         if per_night <= CRUISE_ABS_NIGHT:
-            send_alert(title, f"{price:.0f}", f"${per_night:.0f}/night • Departs {dep}", link)
+            send_alert(title, f"{price:.0f}", notes, link)
 
 if __name__ == "__main__":
     scan_anywhere_flights()
@@ -81,5 +109,3 @@ if __name__ == "__main__":
     with open("deals.json", "w") as f:
         json.dump(deals_out, f, indent=2)
     print(f"Saved {len(deals_out)} live deals to deals.json")
-
-
