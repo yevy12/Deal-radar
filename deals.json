@@ -986,5 +986,119 @@
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Bismarck",
     "notes": "Live fare from MSP."
+  },
+  {
+    "id": "cr-8",
+    "type": "cruise",
+    "title": "5-Nt Catalina & Ensenada Cruise (Voyager of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Voyager of the Seas",
+    "dates": "2027-01-29",
+    "price": 209,
+    "median": 283,
+    "metricValue": 5,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      272,
+      209
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=VY05LAX-3307446869&sailDate=2027-01-29&shipCode=VY&packageCode=VY05X022&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$42/night \u2022 Departs 2027-01-29"
+  },
+  {
+    "id": "cr-0",
+    "type": "cruise",
+    "title": "4-Nt Catalina & Ensenada Cruise (Serenade of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Serenade of the Seas",
+    "dates": "2027-01-10",
+    "price": 189,
+    "median": 256,
+    "metricValue": 4,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      246,
+      189
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=SR04SAN-3051025153&sailDate=2027-01-10&shipCode=SR&packageCode=SR04X058&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$47/night \u2022 Departs 2027-01-10"
+  },
+  {
+    "id": "cr-2",
+    "type": "cruise",
+    "title": "4-Nt Catalina & Ensenada Cruise (Serenade of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Serenade of the Seas",
+    "dates": "2027-02-07",
+    "price": 199,
+    "median": 268,
+    "metricValue": 4,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      258,
+      199
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=SR04SAN-3051025153&sailDate=2027-02-07&shipCode=SR&packageCode=SR04X059&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$50/night \u2022 Departs 2027-02-07"
+  },
+  {
+    "id": "cr-4",
+    "type": "cruise",
+    "title": "4-Nt Catalina & Ensenada Cruise (Serenade of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Serenade of the Seas",
+    "dates": "2027-01-24",
+    "price": 199,
+    "median": 269,
+    "metricValue": 4,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      259,
+      199
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=SR04SAN-3051025153&sailDate=2027-01-24&shipCode=SR&packageCode=SR04X058&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$50/night \u2022 Departs 2027-01-24"
+  },
+  {
+    "id": "cr-5",
+    "type": "cruise",
+    "title": "4-Nt Catalina & Ensenada Cruise (Serenade of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Serenade of the Seas",
+    "dates": "2027-01-17",
+    "price": 199,
+    "median": 269,
+    "metricValue": 4,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      259,
+      199
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=SR04SAN-3051025153&sailDate=2027-01-17&shipCode=SR&packageCode=SR04X058&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$50/night \u2022 Departs 2027-01-17"
+  },
+  {
+    "id": "cr-9",
+    "type": "cruise",
+    "title": "4-Nt Ensenada Cruise (Voyager of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Voyager of the Seas",
+    "dates": "2027-02-15",
+    "price": 219,
+    "median": 295,
+    "metricValue": 4,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      284,
+      219
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=VY04LAX-3628863837&sailDate=2027-02-15&shipCode=VY&packageCode=VY04X062&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$55/night \u2022 Departs 2027-02-15"
   }
 ]
