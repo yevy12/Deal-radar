@@ -21,25 +21,6 @@
   {
     "id": "fl-1",
     "type": "flight",
-    "title": "MSP \u2192 Fort Lauderdale",
-    "provider": "Frontier and Sun Country Airlines",
-    "dates": "2027-04-05 \u2013 2027-04-14",
-    "price": 138,
-    "median": 193,
-    "metricValue": 3000,
-    "tags": [
-      "Google Explore"
-    ],
-    "history": [
-      179,
-      138
-    ],
-    "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Fort+Lauderdale",
-    "notes": "Live fare from MSP."
-  },
-  {
-    "id": "fl-2",
-    "type": "flight",
     "title": "MSP \u2192 Phoenix",
     "provider": "Frontier",
     "dates": "2027-01-07 \u2013 2027-01-14",
@@ -57,20 +38,39 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-3",
+    "id": "fl-2",
     "type": "flight",
-    "title": "MSP \u2192 Denver",
-    "provider": "Frontier",
-    "dates": "2027-04-10 \u2013 2027-04-17",
-    "price": 98,
-    "median": 137,
+    "title": "MSP \u2192 Fort Lauderdale",
+    "provider": "Frontier and Sun Country Airlines",
+    "dates": "2027-04-05 \u2013 2027-04-14",
+    "price": 138,
+    "median": 193,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      127,
-      98
+      179,
+      138
+    ],
+    "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Fort+Lauderdale",
+    "notes": "Live fare from MSP."
+  },
+  {
+    "id": "fl-3",
+    "type": "flight",
+    "title": "MSP \u2192 Denver",
+    "provider": "Frontier",
+    "dates": "2027-04-17 \u2013 2027-04-24",
+    "price": 66,
+    "median": 92,
+    "metricValue": 3000,
+    "tags": [
+      "Google Explore"
+    ],
+    "history": [
+      86,
+      66
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Denver",
     "notes": "Live fare from MSP."
@@ -119,21 +119,40 @@
     "title": "MSP \u2192 Tampa",
     "provider": "Frontier and Sun Country Airlines",
     "dates": "2027-02-21 \u2013 2027-02-27",
-    "price": 158,
-    "median": 221,
+    "price": 168,
+    "median": 235,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      205,
-      158
+      218,
+      168
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Tampa",
     "notes": "Live fare from MSP."
   },
   {
     "id": "fl-7",
+    "type": "flight",
+    "title": "MSP \u2192 Los Angeles",
+    "provider": "Frontier",
+    "dates": "2027-04-10 \u2013 2027-04-17",
+    "price": 215,
+    "median": 301,
+    "metricValue": 3000,
+    "tags": [
+      "Google Explore"
+    ],
+    "history": [
+      280,
+      215
+    ],
+    "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Los+Angeles",
+    "notes": "Live fare from MSP."
+  },
+  {
+    "id": "fl-8",
     "type": "flight",
     "title": "MSP \u2192 Atlanta",
     "provider": "Frontier",
@@ -152,26 +171,26 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-8",
+    "id": "fl-9",
     "type": "flight",
-    "title": "MSP \u2192 Los Angeles",
-    "provider": "Frontier",
-    "dates": "2027-04-10 \u2013 2027-04-17",
-    "price": 183,
-    "median": 256,
+    "title": "MSP \u2192 Seattle",
+    "provider": "Frontier and Sun Country Airlines",
+    "dates": "2027-03-19 \u2013 2027-03-27",
+    "price": 280,
+    "median": 392,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      238,
-      183
+      364,
+      280
     ],
-    "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Los+Angeles",
+    "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Seattle",
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-9",
+    "id": "fl-10",
     "type": "flight",
     "title": "MSP \u2192 Dallas",
     "provider": "Frontier",
@@ -190,39 +209,20 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-10",
-    "type": "flight",
-    "title": "MSP \u2192 Seattle",
-    "provider": "Frontier and Sun Country Airlines",
-    "dates": "2027-03-19 \u2013 2027-03-27",
-    "price": 251,
-    "median": 351,
-    "metricValue": 3000,
-    "tags": [
-      "Google Explore"
-    ],
-    "history": [
-      326,
-      251
-    ],
-    "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Seattle",
-    "notes": "Live fare from MSP."
-  },
-  {
     "id": "fl-11",
     "type": "flight",
     "title": "MSP \u2192 San Diego",
     "provider": "Frontier",
     "dates": "2027-04-10 \u2013 2027-04-16",
-    "price": 163,
-    "median": 228,
+    "price": 195,
+    "median": 273,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      212,
-      163
+      254,
+      195
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+San+Diego",
     "notes": "Live fare from MSP."
@@ -270,16 +270,16 @@
     "type": "flight",
     "title": "MSP \u2192 New Orleans",
     "provider": "Frontier and Sun Country Airlines",
-    "dates": "2027-04-15 \u2013 2027-04-22",
-    "price": 223,
-    "median": 312,
+    "dates": "2027-02-15 \u2013 2027-02-23",
+    "price": 214,
+    "median": 300,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      290,
-      223
+      278,
+      214
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+New+Orleans",
     "notes": "Live fare from MSP."
@@ -364,17 +364,17 @@
     "id": "fl-19",
     "type": "flight",
     "title": "MSP \u2192 Philadelphia",
-    "provider": "Frontier",
-    "dates": "2027-02-26 \u2013 2027-03-06",
-    "price": 186,
-    "median": 260,
+    "provider": "Sun Country Airlines",
+    "dates": "2027-05-20 \u2013 2027-05-28",
+    "price": 238,
+    "median": 333,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      242,
-      186
+      309,
+      238
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Philadelphia",
     "notes": "Live fare from MSP."
@@ -441,7 +441,7 @@
     "type": "flight",
     "title": "MSP \u2192 Montreal",
     "provider": "American",
-    "dates": "2027-01-30 \u2013 2027-02-08",
+    "dates": "2027-03-01 \u2013 2027-03-09",
     "price": 532,
     "median": 745,
     "metricValue": 3000,
@@ -459,17 +459,17 @@
     "id": "fl-24",
     "type": "flight",
     "title": "MSP \u2192 Houston",
-    "provider": "Frontier",
-    "dates": "2027-03-05 \u2013 2027-03-12",
-    "price": 331,
-    "median": 463,
+    "provider": "Sun Country Airlines and Southwest",
+    "dates": "2027-03-22 \u2013 2027-03-28",
+    "price": 329,
+    "median": 461,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      430,
-      331
+      428,
+      329
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Houston",
     "notes": "Live fare from MSP."
@@ -517,7 +517,7 @@
     "type": "flight",
     "title": "MSP \u2192 Qu\u00e9bec City",
     "provider": "Air Canada and United",
-    "dates": "2027-05-07 \u2013 2027-05-14",
+    "dates": "2027-05-01 \u2013 2027-05-07",
     "price": 657,
     "median": 920,
     "metricValue": 3000,
@@ -632,15 +632,15 @@
     "title": "MSP \u2192 Key West",
     "provider": "American",
     "dates": "2027-01-17 \u2013 2027-01-26",
-    "price": 399,
-    "median": 559,
+    "price": 434,
+    "median": 608,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      519,
-      399
+      564,
+      434
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Key+West",
     "notes": "Live fare from MSP."
@@ -746,15 +746,15 @@
     "title": "MSP \u2192 Santa Fe",
     "provider": "United",
     "dates": "2027-01-17 \u2013 2027-01-23",
-    "price": 367,
-    "median": 514,
+    "price": 392,
+    "median": 549,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      477,
-      367
+      510,
+      392
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Santa+Fe",
     "notes": "Live fare from MSP."
@@ -803,15 +803,15 @@
     "title": "MSP \u2192 Destin",
     "provider": "Allegiant and Sun Country Airlines",
     "dates": "2027-04-05 \u2013 2027-04-14",
-    "price": 178,
-    "median": 249,
+    "price": 202,
+    "median": 283,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      231,
-      178
+      263,
+      202
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Destin",
     "notes": "Live fare from MSP."
@@ -820,17 +820,17 @@
     "id": "fl-57",
     "type": "flight",
     "title": "MSP \u2192 Jackson",
-    "provider": "United",
-    "dates": "2027-03-12 \u2013 2027-03-21",
-    "price": 719,
-    "median": 1007,
+    "provider": "Delta and United",
+    "dates": "2027-01-16 \u2013 2027-01-22",
+    "price": 687,
+    "median": 962,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      935,
-      719
+      893,
+      687
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Jackson",
     "notes": "Live fare from MSP."
@@ -931,26 +931,26 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-71",
+    "id": "fl-70",
     "type": "flight",
     "title": "MSP \u2192 Monterrey",
-    "provider": "Aeromexico and Delta",
+    "provider": "United",
     "dates": "2027-02-15 \u2013 2027-02-23",
-    "price": 647,
-    "median": 906,
+    "price": 747,
+    "median": 1046,
     "metricValue": 3000,
     "tags": [
       "Google Explore"
     ],
     "history": [
-      841,
-      647
+      971,
+      747
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Monterrey",
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-72",
+    "id": "fl-71",
     "type": "flight",
     "title": "MSP \u2192 Rapid City",
     "provider": "Delta",
@@ -969,7 +969,7 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-75",
+    "id": "fl-74",
     "type": "flight",
     "title": "MSP \u2192 San Jos\u00e9 del Cabo",
     "provider": "Sun Country Airlines",
@@ -988,7 +988,7 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-77",
+    "id": "fl-76",
     "type": "flight",
     "title": "MSP \u2192 Loreto",
     "provider": "American",
@@ -1007,7 +1007,7 @@
     "notes": "Live fare from MSP."
   },
   {
-    "id": "fl-78",
+    "id": "fl-77",
     "type": "flight",
     "title": "MSP \u2192 Bismarck",
     "provider": "Delta",
@@ -1024,5 +1024,24 @@
     ],
     "bookingUrl": "https://www.google.com/travel/flights?q=Flights+from+MSP+to+Bismarck",
     "notes": "Live fare from MSP."
+  },
+  {
+    "id": "cr-2",
+    "type": "cruise",
+    "title": "4-Nt Catalina & Ensenada Cruise (Serenade of the Seas)",
+    "provider": "Royal-Caribbean \u2022 Serenade of the Seas",
+    "dates": "2027-01-24",
+    "price": 179,
+    "median": 242,
+    "metricValue": 4,
+    "tags": [
+      "Royal Caribbean"
+    ],
+    "history": [
+      233,
+      179
+    ],
+    "bookingUrl": "https://www.royalcaribbean.com/booking/landing?groupId=SR04SAN-3051025153&sailDate=2027-01-24&shipCode=SR&packageCode=SR04X058&destinationCode=MEXCO&selectedCurrencyCode=USD&country=USA",
+    "notes": "$45/night \u2022 Departs 2027-01-24"
   }
 ]
